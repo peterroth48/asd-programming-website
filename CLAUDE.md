@@ -114,6 +114,16 @@ used by students on school iPads in Safari. Owner: Peter (EdTech, Portland ME el
   After a correct tap or in correction, the words appear with the sound in bold and the site says why.
   Steps follow the paper numbers: 5 beginning sounds, 6 ending sounds (7, worksheets, stays on paper).
   Half the pairs are same, no blends at the start, whole words only.
+- `spelling`: Spelling (Literacy). The site says the word (never shown before the answer), Hear
+  again replays it. Answer setting: on-screen keyboard (lowercase, ch/sh/th/wh as single keys,
+  Delete, Done; ABC or keyboard order, ABC default) scored by the site, or whiteboard with staff
+  ✓ / ✗. Whole word +/−, first try. Correction shows the spelling and says the word. Steps: 1 CVC,
+  2 ch/sh/th/wh at the start, 3 at the end, 4 in the middle. Steps 2-3 lists are every word on
+  the paper sheet (names and uncommon words kept on purpose). Each step has its own editable
+  word list (`words1`..`words4`, empty = built-in list). Speech off: staff hold a corner button
+  to see the word.
+- Word-list settings (type "words") are arrays of up to 60 lowercase words, letters only; the
+  Apps Script store checks the same rule.
 - When Peter describes a new program he'll give its category too.
 - Naming: a program with both a receptive and an expressive version is two separate programs,
   "<Name> - Receptive" and "<Name> - Expressive" (ids `<name>-receptive`, `<name>-expressive`).
