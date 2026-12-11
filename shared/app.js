@@ -344,13 +344,14 @@
   }
 
   /* ----- Activity ----- */
-  // opts.preview: run from the builder (Try). Ends back in the builder.
+  // opts.preview: run from the builder (Try) or a ?try link. Ends with opts.back
+  // (labelled opts.backLabel, "Back to the builder" if not given).
   function runProgram(it, settings, opts) {
     opts = opts || {};
     var marks = [];   // session score: page memory only, wiped on Reset, menu, reload
     var timers = [];
     var s = el('<section class="screen">' +
-      '<div class="topbar"><span class="tag">' + esc(opts.preview ? "Try it" : current.playlist.code) + '</span><div class="progress"></div>' + staffButtonHtml() + "</div>" +
+      '<div class="topbar"><span class="tag">' + esc(opts.preview ? (opts.tag !== undefined ? opts.tag : "Try it") : current.playlist.code) + '</span><div class="progress"></div>' + staffButtonHtml() + "</div>" +
       '<div class="stage"></div></section>');
     var stage = s.querySelector(".stage"), prog = s.querySelector(".progress");
 
@@ -393,7 +394,7 @@
       it.prog.run(ctx);
     }
     wireStaffButton(s, {
-      item: it, running: true, preview: opts.preview,
+      item: it, running: true, preview: opts.preview, backLabel: opts.backLabel,
       marks: function () { return marks; },
       context: function () {
         var t = ctx.trial ? " · trial " + (ctx.trial.i + 1) + " of " + ctx.trial.n : "";
@@ -426,7 +427,7 @@
         "<p>" + esc(it.prog.name + " · " + ASD.summary(it.prog, settings)) + ". Write this on today's data sheet. " +
         (sc.n && sc.pct >= 80 ? "Meets 80% today. " : "") +
         "Mastery is 80% or more for 3 sessions in a row, then move to the next step. The score disappears when you leave this screen.</p>" +
-        '<button type="button" class="btn primary">' + esc(opts.preview ? "Back to the builder" : backToMenuLabel()) + "</button>" +
+        '<button type="button" class="btn primary">' + esc(opts.preview ? opts.backLabel || "Back to the builder" : backToMenuLabel()) + "</button>" +
         '<div style="flex-basis:100%">' + marksHtml(marks) + "</div>" +
       "</div></section>");
     s.querySelector(".btn").onclick = function () { opts.preview ? opts.back() : menu(); };
@@ -459,7 +460,7 @@
         '<button type="button" class="btn wide" data-a="end">End this program now</button>';
     }
     if (opt.preview) {
-      html += '<button type="button" class="btn wide" data-a="exit">Back to the builder</button>';
+      html += '<button type="button" class="btn wide" data-a="exit">' + esc(opt.backLabel || "Back to the builder") + "</button>";
     } else {
       if (opt.item && current.playlist.picks !== "staff") html += '<button type="button" class="btn wide" data-a="settings">Check settings</button>';
       if (opt.running || opt.item) html += '<button type="button" class="btn wide" data-a="menu">' + esc(backToMenuLabel()) + "</button>";
@@ -729,8 +730,8 @@
     show(s);
   }
 
-  function tryProgram(prog, settings, back) {
-    runProgram({ prog: prog, settings: settings, index: -1 }, settings, { preview: true, back: back });
+  function tryProgram(prog, settings, back, backLabel, tag) {
+    runProgram({ prog: prog, settings: settings, index: -1 }, settings, { preview: true, back: back, backLabel: backLabel, tag: tag });
   }
 
   /* ----- QR card ----- */
@@ -752,7 +753,9 @@
 
   /* =========================================================
      Start: ?p=B7 opens a playlist (home-screen shortcuts, QR cards),
-     ?build or ?build=B7 opens the builder, ?try=color-id-receptive previews one program.
+     ?build or ?build=B7 opens the builder, ?try=color-id-receptive previews one program,
+     and ?try=character-setting&step=2 opens it at that step (a standalone link: no playlist,
+     no passcode, nothing saved).
      ========================================================= */
   var q = {};
   location.search.replace(/^\?/, "").split("&").forEach(function (kv) {
@@ -773,13 +776,18 @@
     } else builderStart();
   } else if (q.try && ASD.program(q["try"])) {
     var tp = ASD.program(q["try"]);
-    setUrl("");
-    // Starts on a tap so the iPad allows speech and sound.
-    var s0 = el('<section class="screen"><div class="topbar"><button type="button" class="ghost">Home</button></div>' +
-      '<div class="stage ready">' + tp.icon + "<h1>" + esc(tp.name) + '</h1><button type="button" class="ready-start">Try it</button>' +
-      '<p class="note">Default settings. Nothing is saved.</p></div></section>');
-    s0.querySelector(".ghost").onclick = home;
-    s0.querySelector(".ready-start").onclick = function () { ASD.unlockAudio(); tryProgram(tp, ASD.defaults(tp), home); };
-    show(s0);
+    var tset = ASD.normalize(tp, q.step ? { step: q.step } : {});
+    // Keep the link in the address bar so a reload opens the same program and step.
+    setUrl("?try=" + encodeURIComponent(tp.id) + (tset.step && q.step ? "&step=" + encodeURIComponent(tset.step) : ""));
+    var tryStart = function () {
+      // Starts on a tap so the iPad allows speech and sound.
+      var s0 = el('<section class="screen"><div class="topbar"><button type="button" class="ghost">Home</button></div>' +
+        '<div class="stage ready">' + tp.icon + "<h1>" + esc(tp.name) + '</h1><button type="button" class="ready-start">Start</button>' +
+        '<p class="note">' + esc(ASD.summary(tp, tset)) + ". Nothing is saved.</p></div></section>");
+      s0.querySelector(".ghost").onclick = home;
+      s0.querySelector(".ready-start").onclick = function () { ASD.unlockAudio(); tryProgram(tp, tset, tryStart, "Start again", ""); };
+      show(s0);
+    };
+    tryStart();
   } else home();
 })();

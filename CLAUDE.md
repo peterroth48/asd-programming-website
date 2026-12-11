@@ -65,7 +65,8 @@ used by students on school iPads in Safari. Owner: Peter (EdTech, Portland ME el
 - `index.html`: the whole site as one page (home, playlist menus, Get ready, setup, activity,
   staff panel, end screen, builder), so the passcode and score stay in page memory.
   URLs: `?p=B7` opens a playlist (home-screen shortcuts, QR cards), `?build` / `?build=B7`
-  opens the builder, `?try=<program-id>` previews one program with default settings.
+  opens the builder, `?try=<program-id>` previews one program with default settings, and
+  `?try=<program-id>&step=N` opens it at that step (a standalone link: no playlist, no passcode).
 - `shared/`: `engine.js` (program registry, settings → setup/builder/summary, speech, chime,
   press-and-hold), `store.js` (playlist store client), `app.js` (screens), `qr.js` (QR maker),
   `shell.css`, `config.js` (Apps Script URL; empty = demo mode with sample playlists B7/R4,
@@ -114,6 +115,13 @@ used by students on school iPads in Safari. Owner: Peter (EdTech, Portland ME el
   After a correct tap or in correction, the words appear with the sound in bold and the site says why.
   Steps follow the paper numbers: 5 beginning sounds, 6 ending sounds (7, worksheets, stays on paper).
   Half the pairs are same, no blends at the start, whole words only.
+- `character-setting`: Character or Setting (Literacy). One big card, two big buttons (Character /
+  Setting). 34 characters and 40 settings; pictures are emoji or drawn scenes in
+  `programs/character-setting/scenes.js`. Steps: 1 picture + word on the card, who/where hints on
+  the buttons; 2 word only, hints kept; 3 word only, no hints; 4 phrase ("a grumpy dragon"), no hints.
+  Why line: "A girl is a who, so it is a character." Also sent as a standalone link
+  (`?try=character-setting&step=N`) for a remote student: the teacher shares the tab over Zoom and
+  clicks the answer he says, so it must fit a laptop screen and work with a mouse.
 - When Peter describes a new program he'll give its category too.
 - Naming: a program with both a receptive and an expressive version is two separate programs,
   "<Name> - Receptive" and "<Name> - Expressive" (ids `<name>-receptive`, `<name>-expressive`).
